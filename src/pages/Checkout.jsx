@@ -57,11 +57,13 @@ export default function Checkout() {
     }
   };
 
-  if (!beforeOpening && !open && items.length > 0) {
+  if (!open && items.length > 0) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center px-6 text-center">
-        <h1 className="font-display text-3xl font-bold">We're closed right now</h1>
-        <p className="mt-2 text-muted-foreground">Please come back during business hours to place your order.</p>
+        <h1 className="font-display text-3xl font-bold">{beforeOpening ? "We're not open yet!" : "We're closed right now"}</h1>
+        <p className="mt-2 text-muted-foreground">
+          {beforeOpening ? "Grand opening on 12 September at 5 PM. See you soon!" : "Please come back during business hours to place your order."}
+        </p>
         <Link to="/" className="mt-6 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">Back to Home</Link>
       </div>
     );
