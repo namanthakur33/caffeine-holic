@@ -1,0 +1,53 @@
+{
+  "name": "BusinessSettings",
+  "type": "object",
+  "properties": {
+    "brand_name": {
+      "type": "string",
+      "default": "Caffeine Holic"
+    },
+    "tagline": {
+      "type": "string",
+      "default": "Sip. Chill. Repeat."
+    },
+    "grand_opening_iso": {
+      "type": "string",
+      "description": "ISO datetime string for grand opening"
+    },
+    "whatsapp_customer_number": {
+      "type": "string",
+      "default": "+91 8299378427"
+    },
+    "upi_id": {
+      "type": "string"
+    },
+    "upi_qr_image": {
+      "type": "string"
+    },
+    "payment_instructions": {
+      "type": "string"
+    },
+    "delivery_available": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

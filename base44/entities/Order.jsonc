@@ -1,0 +1,111 @@
+{
+  "name": "Order",
+  "type": "object",
+  "properties": {
+    "order_number": {
+      "type": "number"
+    },
+    "customer_name": {
+      "type": "string"
+    },
+    "room_number": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "product_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "price": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "total": {
+      "type": "number"
+    },
+    "payment_method": {
+      "type": "string",
+      "enum": [
+        "UPI",
+        "Cash"
+      ]
+    },
+    "payment_status": {
+      "type": "string",
+      "enum": [
+        "Pending",
+        "Paid"
+      ],
+      "default": "Pending"
+    },
+    "order_status": {
+      "type": "string",
+      "enum": [
+        "Order Placed",
+        "Preparing",
+        "Out for Delivery",
+        "Delivered",
+        "Completed",
+        "Cancelled"
+      ],
+      "default": "Order Placed"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "notification_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "sent",
+        "partial",
+        "failed",
+        "skipped"
+      ],
+      "default": "pending"
+    },
+    "notification_details": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "customer_name",
+    "room_number",
+    "phone",
+    "items",
+    "total",
+    "payment_method"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {},
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

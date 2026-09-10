@@ -1,0 +1,51 @@
+{
+  "name": "BusinessHours",
+  "type": "object",
+  "properties": {
+    "day": {
+      "type": "string",
+      "enum": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ]
+    },
+    "open_time": {
+      "type": "string",
+      "description": "24h HH:MM"
+    },
+    "close_time": {
+      "type": "string",
+      "description": "24h HH:MM, may exceed 24:00 for overnight e.g. 26:00"
+    },
+    "is_open": {
+      "type": "boolean",
+      "default": true
+    },
+    "sort_order": {
+      "type": "number"
+    }
+  },
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
