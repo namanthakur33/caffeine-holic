@@ -26,7 +26,7 @@ export default async function (req) {
       if (t >= startWeek) { weekOrders++; weekRev += total; }
       if (t >= startMonth) { monthOrders++; monthRev += total; }
       if (o.payment_status === "Pending" && !cancelled) pendingPayments += total;
-      if (["Order Placed", "Preparing", "Out for Delivery", "Delivered"].includes(o.order_status)) activeOrders++;
+      if (["New", "Accepted", "Preparing", "Ready", "Delivered"].includes(o.order_status)) activeOrders++;
       if (o.order_status === "Completed") completedOrders++;
       if (cancelled) cancelledOrders++;
       if (!cancelled) totalRevenue += total;

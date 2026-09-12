@@ -1,9 +1,10 @@
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.44";
 
 const STATUSES = [
-  "Order Placed",
+  "New",
+  "Accepted",
   "Preparing",
-  "Out for Delivery",
+  "Ready",
   "Delivered",
   "Completed",
   "Cancelled",

@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { useOrders } from "@/lib/useBusinessData";
+import { useOrdersRealtime } from "@/lib/useBusinessData";
 import { ShoppingBag, IndianRupee, Clock, CheckCircle2, AlertCircle, TrendingUp } from "lucide-react";
 
 export default function AdminDashboard() {
-  const { data: orders, isLoading } = useOrders(100);
+  const { data: orders, isLoading } = useOrdersRealtime(100);
   const [stats, setStats] = useState(null);
+  const newOrders = (orders || []).filter((o) => o.order_status === "New");
 
   useEffect(() => {
     base44.functions.invoke("getDashboardStats", {})
@@ -25,6 +27,17 @@ export default function AdminDashboard() {
   return (
     <div className="space-y-6">
       <h1 className="font-display text-2xl font-bold">Dashboard</h1>
+
+      {newOrders.length > 0 && (
+        <div className="flex items-center gap-3 rounded-2xl border border-accent/40 bg-accent/10 p-4">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-lg text-background animate-pulse">🛎️</span>
+          <div className="flex-1">
+            <p className="font-display font-bold text-accent">{newOrders.length} New Order{newOrders.length > 1 ? "s" : ""}!</p>
+            <p className="text-sm text-muted-foreground">Accept and prepare them now.</p>
+          </div>
+          <Link to="/admin/orders" className="rounded-full bg-accent px-4 py-2 text-sm font-bold text-background hover:opacity-90">View Orders</Link>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
         {cards.map((c) => (

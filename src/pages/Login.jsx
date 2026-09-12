@@ -24,7 +24,12 @@ export default function Login() {
     setLoading(true);
     try {
       await base44.auth.loginViaEmailPassword(email, password);
-      window.location.href = returnTo;
+      let dest = returnTo;
+      try {
+        const me = await base44.auth.me();
+        if (me?.role === "admin") dest = "/admin";
+      } catch {}
+      window.location.href = dest;
     } catch (err) {
       setError(err.message || "Invalid email or password");
     } finally {

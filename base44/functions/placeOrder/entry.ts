@@ -71,7 +71,7 @@ export default async function (req) {
       total,
       payment_method,
       payment_status: "Pending",
-      order_status: "Order Placed",
+      order_status: "New",
       notes: String(notes || "").trim(),
       notification_status: "pending",
     });

@@ -1,14 +1,14 @@
 import React, { useState } from "react";
-import { useOrders } from "@/lib/useBusinessData";
+import { useOrdersRealtime } from "@/lib/useBusinessData";
 import { base44 } from "@/api/base44Client";
 import { Loader2, Phone, MapPin, Clock } from "lucide-react";
 
-const STATUSES = ["Order Placed", "Preparing", "Out for Delivery", "Delivered", "Completed", "Cancelled"];
+const STATUSES = ["New", "Accepted", "Preparing", "Ready", "Delivered", "Completed", "Cancelled"];
 const PAYMENTS = ["Pending", "Paid"];
-const FILTERS = ["All", "Order Placed", "Preparing", "Out for Delivery", "Delivered", "Completed", "Cancelled"];
+const FILTERS = ["All", "New", "Accepted", "Preparing", "Ready", "Delivered", "Completed", "Cancelled"];
 
 export default function AdminOrders() {
-  const { data: orders, isLoading, refetch } = useOrders(200);
+  const { data: orders, isLoading, refetch } = useOrdersRealtime(200);
   const [filter, setFilter] = useState("All");
   const [updating, setUpdating] = useState(null);
 

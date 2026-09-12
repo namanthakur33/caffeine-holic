@@ -55,14 +55,15 @@
     "order_status": {
       "type": "string",
       "enum": [
-        "Order Placed",
+        "New",
+        "Accepted",
         "Preparing",
-        "Out for Delivery",
+        "Ready",
         "Delivered",
         "Completed",
         "Cancelled"
       ],
-      "default": "Order Placed"
+      "default": "New"
     },
     "notes": {
       "type": "string"

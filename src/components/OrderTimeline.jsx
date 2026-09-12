@@ -1,11 +1,11 @@
 import React from "react";
 import { Check } from "lucide-react";
 
-const FLOW = ["Order Placed", "Preparing", "Out for Delivery", "Delivered", "Completed"];
+const FLOW = ["New", "Accepted", "Preparing", "Ready", "Delivered"];
 
 export default function OrderTimeline({ order }) {
   const cancelled = order.order_status === "Cancelled";
-  const currentIdx = FLOW.indexOf(order.order_status);
+  const currentIdx = order.order_status === "Completed" ? FLOW.length : FLOW.indexOf(order.order_status);
 
   return (
     <div>

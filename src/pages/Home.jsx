@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Coffee, ShoppingBag, Clock } from "lucide-react";
+import { useNavigate, Link } from "react-router-dom";
+import { useAuth } from "@/lib/AuthContext";
+import { Coffee, ShoppingBag, Clock, LayoutDashboard } from "lucide-react";
 import { useSettings, useHours, useProducts } from "@/lib/useBusinessData";
 import { useCart } from "@/lib/cartContext";
 import { isBeforeGrandOpening, formatTime } from "@/lib/hours";
@@ -21,6 +22,7 @@ export default function Home() {
   const { data: hours } = useHours();
   const { data: products, isLoading } = useProducts();
   const { count } = useCart();
+  const { user } = useAuth();
   const [cartOpen, setCartOpen] = useState(false);
   const [opened, setOpened] = useState(false);
   const navigate = useNavigate();
@@ -40,6 +42,11 @@ export default function Home() {
             <span className="font-display text-lg font-bold tracking-tight">CAFFEINE HOLIC</span>
           </div>
           <div className="flex items-center gap-3">
+            {user?.role === "admin" && (
+              <Link to="/admin" className="hidden sm:flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-3 py-1.5 text-xs font-bold text-accent hover:bg-accent/20">
+                <LayoutDashboard className="w-3.5 h-3.5" /> Admin
+              </Link>
+            )}
             <button onClick={scrollToMenu} className="hidden sm:block text-sm font-medium text-muted-foreground hover:text-foreground">
               View Menu
             </button>
