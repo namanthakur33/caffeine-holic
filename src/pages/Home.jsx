@@ -14,7 +14,7 @@ import CartDrawer from "@/components/CartDrawer";
 import StickyCartBar from "@/components/StickyCartBar";
 import { Image } from "@/components/ui/image";
 
-const HERO_IMG = "https://media.base44.com/images/public/6aa2937c3e826af7ada64171/68205acea_generated_image.png";
+const HERO_IMG = "https://media.base44.com/images/public/6aa2937c3e826af7ada64171/be39ddec3_generated_f0af0963.png";
 
 export default function Home() {
   const { data: settings } = useSettings();
