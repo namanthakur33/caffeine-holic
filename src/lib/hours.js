@@ -46,11 +46,6 @@ export function isOpenNow(hours, now = new Date()) {
   return false;
 }
 
-export function isBeforeGrandOpening(settings, now = new Date()) {
-  if (!settings || !settings.grand_opening_iso) return false;
-  return now.getTime() < new Date(settings.grand_opening_iso).getTime();
-}
-
 export function getNextOpening(hours, now = new Date()) {
   if (!hours || !hours.length) return null;
   const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];

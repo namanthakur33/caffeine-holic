@@ -1,11 +1,10 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "@/lib/AuthContext";
-import { Coffee, ShoppingBag, Clock, LayoutDashboard } from "lucide-react";
+import { Coffee, ShoppingBag, LayoutDashboard } from "lucide-react";
 import { useSettings, useHours, useProducts } from "@/lib/useBusinessData";
 import { useCart } from "@/lib/cartContext";
-import { isBeforeGrandOpening, formatTime } from "@/lib/hours";
-import Countdown from "@/components/Countdown";
+import { formatTime } from "@/lib/hours";
 import OpenStatusBadge from "@/components/OpenStatusBadge";
 import MenuProductCard from "@/components/MenuProductCard";
 import WhyCaffeineHolic from "@/components/WhyCaffeineHolic";
@@ -24,11 +23,7 @@ export default function Home() {
   const { count } = useCart();
   const { user } = useAuth();
   const [cartOpen, setCartOpen] = useState(false);
-  const [opened, setOpened] = useState(false);
   const navigate = useNavigate();
-
-  const beforeOpening = isBeforeGrandOpening(settings);
-  const showOpenNow = !beforeOpening || opened;
 
   const scrollToMenu = () => document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" });
 
@@ -71,10 +66,6 @@ export default function Home() {
         <div className="max-w-5xl mx-auto px-5 pt-10 pb-6 sm:pt-16">
           <div className="grid items-center gap-8 lg:grid-cols-2">
             <div className="animate-rise">
-              <div className="inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/10 px-3 py-1.5 text-xs font-bold tracking-wide text-accent">
-                <span className="h-2 w-2 rounded-full bg-accent animate-pulse" />
-                GRAND OPENING • 12 SEPTEMBER • 5 PM
-              </div>
               <h1 className="mt-5 font-display text-5xl sm:text-7xl font-extrabold leading-[0.95] tracking-tight">
                 COLD COFFEE.
                 <br />
@@ -85,18 +76,9 @@ export default function Home() {
                 Freshly made cold coffee, delivered straight to your hostel room.
               </p>
 
-              {beforeOpening && !opened ? (
-                <div className="mt-6">
-                  <p className="mb-3 flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                    <Clock className="w-4 h-4" /> Launching in
-                  </p>
-                  <Countdown targetIso={settings?.grand_opening_iso} onDone={() => setOpened(true)} />
-                </div>
-              ) : (
-                <div className="mt-6">
-                  <OpenStatusBadge settings={settings} hours={hours} />
-                </div>
-              )}
+              <div className="mt-6">
+                <OpenStatusBadge settings={settings} hours={hours} />
+              </div>
 
               <div className="mt-7 flex flex-wrap gap-3">
                 <button
@@ -126,15 +108,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      {showOpenNow && !beforeOpening && (
-        <div className="max-w-5xl mx-auto px-5 mt-2">
-          <div className="rounded-2xl border border-accent/40 bg-accent/10 px-5 py-3 text-center">
-            <span className="font-display font-bold text-primary">WE'RE OPEN! ☕</span>
-            <span className="ml-2 text-sm text-muted-foreground">Orders are now available.</span>
-          </div>
-        </div>
-      )}
 
       {/* Menu */}
       <section className="max-w-5xl mx-auto px-5 mt-16" id="menu">

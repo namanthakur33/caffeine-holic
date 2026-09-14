@@ -10,10 +10,6 @@
       "type": "string",
       "default": "Sip. Chill. Repeat."
     },
-    "grand_opening_iso": {
-      "type": "string",
-      "description": "ISO datetime string for grand opening"
-    },
     "whatsapp_customer_number": {
       "type": "string",
       "default": "+91 8299378427"

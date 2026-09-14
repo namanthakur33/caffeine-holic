@@ -27,7 +27,7 @@ export default function AdminSettings() {
     setSavingS(true);
     try {
       if (s.id) await base44.entities.BusinessSettings.update(s.id, {
-        brand_name: s.brand_name, tagline: s.tagline, grand_opening_iso: s.grand_opening_iso,
+        brand_name: s.brand_name, tagline: s.tagline,
         whatsapp_customer_number: s.whatsapp_customer_number, upi_id: s.upi_id, upi_qr_image: s.upi_qr_image,
         payment_instructions: s.payment_instructions, delivery_available: s.delivery_available !== false,
       });
@@ -69,7 +69,6 @@ export default function AdminSettings() {
       <Section title="Business & Branding">
         <Input label="Brand Name" value={s.brand_name} onChange={(v) => setS({ ...s, brand_name: v })} />
         <Input label="Tagline" value={s.tagline} onChange={(v) => setS({ ...s, tagline: v })} />
-        <Input label="Grand Opening (ISO datetime)" value={s.grand_opening_iso || ""} onChange={(v) => setS({ ...s, grand_opening_iso: v })} placeholder="2026-09-12T17:00:00" />
         <Input label="Customer WhatsApp Number" value={s.whatsapp_customer_number || ""} onChange={(v) => setS({ ...s, whatsapp_customer_number: v })} placeholder="+91 8299378427" />
         <Input label="UPI ID" value={s.upi_id || ""} onChange={(v) => setS({ ...s, upi_id: v })} placeholder="caffeineholic@upi" />
         <div>

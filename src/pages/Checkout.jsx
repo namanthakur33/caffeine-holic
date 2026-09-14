@@ -3,7 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { ArrowLeft, ShoppingBag, QrCode, Loader2, MessageCircle } from "lucide-react";
 import { useCart } from "@/lib/cartContext";
 import { useSettings, useHours } from "@/lib/useBusinessData";
-import { isBeforeGrandOpening, isOpenNow } from "@/lib/hours";
+import { isOpenNow } from "@/lib/hours";
 import { base44 } from "@/api/base44Client";
 import { Image } from "@/components/ui/image";
 
@@ -18,9 +18,7 @@ export default function Checkout() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const beforeOpening = isBeforeGrandOpening(settings);
-  const open = !beforeOpening && isOpenNow(hours);
-  const canOrder = open && items.length > 0;
+  const open = isOpenNow(hours);
 
   const waNumber = (settings?.whatsapp_customer_number || "+91 8299378427").replace(/\D/g, "");
   const buildWaMessage = () => {
@@ -60,9 +58,9 @@ export default function Checkout() {
   if (!open && items.length > 0) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center px-6 text-center">
-        <h1 className="font-display text-3xl font-bold">{beforeOpening ? "We're not open yet!" : "We're closed right now"}</h1>
+        <h1 className="font-display text-3xl font-bold">We're closed right now</h1>
         <p className="mt-2 text-muted-foreground">
-          {beforeOpening ? "Grand opening on 12 September at 5 PM. See you soon!" : "Please come back during business hours to place your order."}
+          Please come back during business hours to place your order.
         </p>
         <Link to="/" className="mt-6 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">Back to Home</Link>
       </div>

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { isOpenNow, isBeforeGrandOpening, getNextOpening, formatNextOpening } from "@/lib/hours";
+import { isOpenNow, getNextOpening, formatNextOpening } from "@/lib/hours";
 
 export default function OpenStatusBadge({ settings, hours, compact = false }) {
   const [, setTick] = useState(0);
@@ -9,18 +9,8 @@ export default function OpenStatusBadge({ settings, hours, compact = false }) {
   }, []);
 
   const now = new Date();
-  const beforeOpening = isBeforeGrandOpening(settings, now);
-  const open = !beforeOpening && isOpenNow(hours, now);
+  const open = isOpenNow(hours, now);
   const nextOpening = !open ? getNextOpening(hours, now) : null;
-
-  if (beforeOpening) {
-    return (
-      <div className="inline-flex items-center gap-2 rounded-full bg-accent/15 border border-accent/40 px-3 py-1.5 text-sm font-medium text-accent">
-        <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
-        Opening Soon
-      </div>
-    );
-  }
 
   return (
     <div

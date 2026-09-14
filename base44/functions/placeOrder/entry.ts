@@ -1,7 +1,7 @@
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.44";
 import { waitUntil } from "base44:runtime";
 import { notifyPartners } from "../../shared/whatsapp.ts";
-import { isOpenNow, isBeforeGrandOpening } from "../../shared/hours.ts";
+import { isOpenNow } from "../../shared/hours.ts";
 
 export default async function (req) {
   try {
@@ -22,13 +22,6 @@ export default async function (req) {
       return Response.json({ error: "Please select a payment method." }, { status: 400 });
 
     const settings = (await base44.asServiceRole.entities.BusinessSettings.filter({}, "created_date", 1))[0];
-
-    if (isBeforeGrandOpening(settings)) {
-      return Response.json(
-        { error: "We're not open yet! Grand opening on 12 September at 5 PM." },
-        { status: 409 }
-      );
-    }
 
     if (!settings || settings.delivery_available !== false) {
       const hours = await base44.asServiceRole.entities.BusinessHours.filter({}, "sort_order", 10);
