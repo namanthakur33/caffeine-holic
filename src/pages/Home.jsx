@@ -70,7 +70,7 @@ export default function Home() {
       <section className="relative overflow-hidden">
         <div className="max-w-5xl mx-auto px-5 pt-10 pb-6 sm:pt-16">
           <div className="grid items-center gap-8 lg:grid-cols-2">
-            <div>
+            <div className="animate-rise">
               <div className="inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/10 px-3 py-1.5 text-xs font-bold tracking-wide text-accent">
                 <span className="h-2 w-2 rounded-full bg-accent animate-pulse" />
                 GRAND OPENING • 12 SEPTEMBER • 5 PM
@@ -114,10 +114,10 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="relative">
-              <div className="relative aspect-[4/5] sm:aspect-[4/4] overflow-hidden rounded-3xl border border-border shadow-2xl shadow-black/40">
+            <div className="relative animate-rise">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-border shadow-xl shadow-primary/20 animate-drift">
                 <Image src={HERO_IMG} alt="Premium cold coffee" fittingType="fill" className="h-full w-full" />
-                <div className="absolute inset-0 bg-gradient-to-t from-background/60 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-background/30 to-transparent" />
               </div>
               <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 rounded-full border border-accent/40 bg-card/90 px-5 py-2 backdrop-blur">
                 <span className="font-script text-xl text-accent">Sip. Chill. Repeat.</span>
@@ -129,8 +129,8 @@ export default function Home() {
 
       {showOpenNow && !beforeOpening && (
         <div className="max-w-5xl mx-auto px-5 mt-2">
-          <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-3 text-center">
-            <span className="font-display font-bold text-emerald-300">WE'RE OPEN! ☕</span>
+          <div className="rounded-2xl border border-accent/40 bg-accent/10 px-5 py-3 text-center">
+            <span className="font-display font-bold text-primary">WE'RE OPEN! ☕</span>
             <span className="ml-2 text-sm text-muted-foreground">Orders are now available.</span>
           </div>
         </div>
@@ -138,6 +138,7 @@ export default function Home() {
 
       {/* Menu */}
       <section className="max-w-5xl mx-auto px-5 mt-16" id="menu">
+        <div className="rounded-[2rem] border border-border bg-card/40 p-6 sm:p-9 shadow-sm">
         <div className="text-center mb-10">
           <p className="font-script text-2xl text-accent">the menu</p>
           <h2 className="font-display text-3xl sm:text-4xl font-bold mt-1">Cold Coffee, Done Right</h2>
@@ -156,6 +157,7 @@ export default function Home() {
             ))}
           </div>
         )}
+        </div>
       </section>
 
       <WhyCaffeineHolic />

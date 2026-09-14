@@ -25,12 +25,12 @@ export default function OpenStatusBadge({ settings, hours, compact = false }) {
   return (
     <div
       className={`inline-flex flex-col rounded-2xl border px-4 py-2.5 ${
-        open ? "bg-emerald-500/10 border-emerald-500/40" : "bg-destructive/10 border-destructive/40"
+        open ? "bg-emerald-50 border-emerald-200" : "bg-red-50 border-red-200"
       }`}
     >
       <div className="flex items-center gap-2">
-        <span className={`w-2.5 h-2.5 rounded-full ${open ? "bg-emerald-400" : "bg-red-400"}`} />
-        <span className={`font-display font-bold tracking-wide ${open ? "text-emerald-300" : "text-red-300"}`}>
+        <span className={`w-2.5 h-2.5 rounded-full ${open ? "bg-emerald-500" : "bg-red-500"}`} />
+        <span className={`font-display font-bold tracking-wide ${open ? "text-emerald-700" : "text-red-700"}`}>
           {open ? "OPEN • ORDER NOW" : "CLOSED"}
         </span>
       </div>
