@@ -1,5 +1,6 @@
 import React from "react";
-import { Coffee, MessageCircle } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Coffee, MessageCircle, Lock } from "lucide-react";
 
 export default function Footer({ settings }) {
   const waNumber = (settings?.whatsapp_customer_number || "+91 8299378427").replace(/\D/g, "");
@@ -26,6 +27,15 @@ export default function Footer({ settings }) {
         <p className="mt-5 text-xs text-muted-foreground">
           Customer WhatsApp: +91 8299378427
         </p>
+
+        <div className="mt-6 flex items-center justify-center gap-4 text-xs text-muted-foreground">
+          <Link to="/track" className="hover:text-foreground transition">Track Order</Link>
+          <span className="text-border">•</span>
+          <Link to="/admin" className="inline-flex items-center gap-1 hover:text-foreground transition">
+            <Lock className="w-3 h-3" /> Admin Login
+          </Link>
+        </div>
+
         <p className="mt-6 text-xs text-muted-foreground/70">
           © {new Date().getFullYear()} Caffeine Holic. Made with ❤️ and a lot of caffeine.
         </p>

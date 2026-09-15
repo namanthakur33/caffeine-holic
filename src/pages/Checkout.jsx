@@ -14,7 +14,7 @@ export default function Checkout() {
   const { data: hours } = useHours();
   const [form, setForm] = useState({ name: "", room: "", phone: "", notes: "" });
   const [payment, setPayment] = useState("UPI");
-  const [showQr, setShowQr] = useState(false);
+  const [showQr, setShowQr] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 

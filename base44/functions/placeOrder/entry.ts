@@ -1,6 +1,6 @@
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.44";
 import { waitUntil } from "base44:runtime";
-import { notifyPartners } from "../../shared/whatsapp.ts";
+import { notifyPartners, buildOrderMessage } from "../../shared/whatsapp.ts";
 import { isOpenNow } from "../../shared/hours.ts";
 
 export default async function (req) {
@@ -69,8 +69,11 @@ export default async function (req) {
       notification_status: "pending",
     });
 
+    const brand = settings?.brand_name || "Caffeine Holic";
+
     waitUntil(
       (async () => {
+        const bits = [];
         try {
           const recipients = await base44.asServiceRole.entities.NotificationRecipient.filter(
             { is_active: true },
@@ -78,20 +81,47 @@ export default async function (req) {
             10
           );
           const result = await notifyPartners(recipients, order);
-          await base44.asServiceRole.entities.Order.update(order.id, {
-            notification_status: result.status,
-            notification_details:
-              result.details +
-              (result.results
-                ? " | " + result.results.map((r) => `${r.name}:${r.ok ? "ok" : "fail"}`).join(", ")
-                : ""),
-          });
+          bits.push(
+            `wa:${result.details}` +
+              (result.results ? " | " + result.results.map((r) => `${r.name}:${r.ok ? "ok" : "fail"}`).join(", ") : "")
+          );
         } catch (e) {
-          await base44.asServiceRole.entities.Order.update(order.id, {
-            notification_status: "failed",
-            notification_details: e.message,
-          });
+          bits.push(`wa:err:${e.message}`);
         }
+
+        // Email notifications to admins (reliable — works for registered app users)
+        try {
+          const admins = await base44.asServiceRole.entities.User.filter({ role: "admin" }, "created_date", 20);
+          const emailBody = buildOrderMessage(order);
+          let sent = 0;
+          for (const a of admins) {
+            if (!a.email) continue;
+            try {
+              await base44.asServiceRole.integrations.Core.SendEmail({
+                to: a.email,
+                subject: `🔔 New Order #${order.order_number} • ${brand}`,
+                text: emailBody,
+              });
+              sent++;
+            } catch (_) {}
+          }
+          bits.push(`email:${sent}/${admins.length}`);
+        } catch (e) {
+          bits.push(`email:err:${e.message}`);
+        }
+
+        const waStatus = bits.find((b) => b.startsWith("wa:"));
+        const emailOk = bits.find((b) => b.startsWith("email:"))?.includes("email:1");
+        let status = "failed";
+        if (waStatus && /wa:[1-9]/.test(waStatus)) status = "sent";
+        else if (emailOk) status = "sent";
+        else if (waStatus && waStatus.includes("No active")) status = emailOk ? "sent" : "skipped";
+        else if (waStatus && waStatus.includes("skipped")) status = emailOk ? "sent" : "skipped";
+
+        await base44.asServiceRole.entities.Order.update(order.id, {
+          notification_status: status,
+          notification_details: bits.join(" || "),
+        });
       })()
     );
 
