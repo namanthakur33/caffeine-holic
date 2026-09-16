@@ -28,7 +28,9 @@ export default function Login() {
       try {
         const me = await base44.auth.me();
         if (me?.role === "admin") dest = "/admin";
-      } catch {}
+      } catch (error) {
+        console.error("[Base44] Unable to load the signed-in user:", error);
+      }
       window.location.href = dest;
     } catch (err) {
       setError(err.message || "Invalid email or password");

@@ -16,6 +16,18 @@ Run `base44 --help` (or see the [CLI reference](https://docs.base44.com/develope
 
 ## Run Locally
 
+### Hosted Base44 configuration
+
+The frontend uses only these public Base44 values:
+
+```bash
+VITE_BASE44_APP_ID=6aa9b7594542147f68320f07
+VITE_BASE44_FUNCTIONS_VERSION=prod
+VITE_BASE44_APP_BASE_URL=https://caffeine-holic.base44.app
+```
+
+Copy `.env.example` to `.env.local` for a standalone Vite run. For Vercel, add all three variables in the project's Environment Variables settings for Preview and Production, then redeploy. Do not add Base44 service tokens or WhatsApp credentials to `VITE_` variables; backend secrets belong in Base44 project secrets.
+
 Three commands, from the project root:
 
 ```bash
