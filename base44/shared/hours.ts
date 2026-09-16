@@ -15,6 +15,10 @@ export function parseTimeToMin(t) {
   return parts[0] * 60 + (parts[1] || 0);
 }
 
+function getCloseMin(openMin: number, closeMin: number) {
+  return closeMin < openMin ? closeMin + 24 * 60 : closeMin;
+}
+
 export function isOpenNow(hours, now = new Date()) {
   if (!hours || !hours.length) return false;
   const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -25,8 +29,9 @@ export function isOpenNow(hours, now = new Date()) {
   const today = hours.find((h) => h.day === dayName);
   if (today && today.is_open) {
     const openMin = parseTimeToMin(today.open_time);
-    const closeMin = parseTimeToMin(today.close_time);
-    if (openMin == null || closeMin == null) return false;
+    const parsedCloseMin = parseTimeToMin(today.close_time);
+    if (openMin == null || parsedCloseMin == null) return false;
+    const closeMin = getCloseMin(openMin, parsedCloseMin);
     if (closeMin > 24 * 60) {
       if (curMin >= openMin || curMin < closeMin - 24 * 60) return true;
     } else if (curMin >= openMin && curMin < closeMin) {
@@ -37,7 +42,9 @@ export function isOpenNow(hours, now = new Date()) {
   const prevName = dayNames[(dow + 6) % 7];
   const prev = hours.find((h) => h.day === prevName);
   if (prev && prev.is_open) {
-    const closeMin = parseTimeToMin(prev.close_time);
+    const openMin = parseTimeToMin(prev.open_time);
+    const parsedCloseMin = parseTimeToMin(prev.close_time);
+    const closeMin = openMin == null || parsedCloseMin == null ? null : getCloseMin(openMin, parsedCloseMin);
     if (closeMin != null && closeMin > 24 * 60 && curMin < closeMin - 24 * 60) return true;
   }
   return false;

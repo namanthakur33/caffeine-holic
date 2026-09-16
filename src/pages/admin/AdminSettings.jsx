@@ -1,10 +1,29 @@
 import React, { useState, useEffect } from "react";
 import { useSettings, useHours, useRecipients } from "@/lib/useBusinessData";
 import { base44 } from "@/api/base44Client";
-import { Loader2, Save, Upload, Plus, Trash2, UserPlus, Mail } from "lucide-react";
+import { Loader2, Save, Upload } from "lucide-react";
 import { Image } from "@/components/ui/image";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const DEFAULT_SETTINGS = {
+  brand_name: "Caffeine Holic",
+  tagline: "Sip. Chill. Repeat.",
+  announcement: "",
+  whatsapp_customer_number: "",
+  upi_id: "",
+  upi_qr_image: "",
+  payment_instructions: "",
+  delivery_available: true,
+};
+const DEFAULT_HOURS = [
+  ["Monday", "16:00", "24:00"],
+  ["Tuesday", "16:00", "24:00"],
+  ["Wednesday", "16:00", "24:00"],
+  ["Thursday", "16:00", "24:00"],
+  ["Friday", "16:00", "02:00"],
+  ["Saturday", "08:00", "02:00"],
+  ["Sunday", "08:00", "24:00"],
+].map(([day, open_time, close_time], sort_order) => ({ day, open_time, close_time, is_open: true, sort_order }));
 
 export default function AdminSettings() {
   const { data: settings, refetch: refetchSettings } = useSettings();
@@ -19,44 +38,21 @@ export default function AdminSettings() {
   const [savingRec, setSavingRec] = useState(false);
   const [uploading, setUploading] = useState(false);
 
-  const [admins, setAdmins] = useState([]);
-  const [loadingAdmins, setLoadingAdmins] = useState(false);
-  const [inviteEmail, setInviteEmail] = useState("");
-  const [inviting, setInviting] = useState(false);
-
-  useEffect(() => { if (settings) setS({ ...settings }); }, [settings]);
-  useEffect(() => { if (hours?.length) setH(hours.map((x) => ({ ...x }))); }, [hours]);
+  useEffect(() => { setS(settings ? { ...DEFAULT_SETTINGS, ...settings } : DEFAULT_SETTINGS); }, [settings]);
+  useEffect(() => { setH(hours?.length ? hours.map((x) => ({ ...x })) : DEFAULT_HOURS); }, [hours]);
   useEffect(() => { if (recipients?.length) setRec(recipients.map((x) => ({ ...x }))); }, [recipients]);
-
-  const loadAdmins = async () => {
-    setLoadingAdmins(true);
-    try {
-      const list = await base44.entities.User.filter({ role: "admin" }, "created_date", 50);
-      setAdmins(list || []);
-    } catch (e) { /* ignore */ } finally { setLoadingAdmins(false); }
-  };
-  useEffect(() => { loadAdmins(); }, []);
-
-  const inviteAdmin = async () => {
-    const email = inviteEmail.trim();
-    if (!email || !/.+@.+\..+/.test(email)) return alert("Enter a valid email address.");
-    setInviting(true);
-    try {
-      await base44.users.inviteUser(email, "admin");
-      setInviteEmail("");
-      await loadAdmins();
-      alert(`Invitation sent to ${email}. They'll get an email to set up their account as an admin.`);
-    } catch (e) { alert(e.message); } finally { setInviting(false); }
-  };
 
   const saveSettings = async () => {
     setSavingS(true);
     try {
-      if (s.id) await base44.entities.BusinessSettings.update(s.id, {
+      const payload = {
         brand_name: s.brand_name, tagline: s.tagline,
+        announcement: s.announcement || "",
         whatsapp_customer_number: s.whatsapp_customer_number, upi_id: s.upi_id, upi_qr_image: s.upi_qr_image,
         payment_instructions: s.payment_instructions, delivery_available: s.delivery_available !== false,
-      });
+      };
+      if (s.id) await base44.entities.BusinessSettings.update(s.id, payload);
+      else await base44.entities.BusinessSettings.create(payload);
       refetchSettings();
     } catch (e) { alert(e.message); } finally { setSavingS(false); }
   };
@@ -64,7 +60,10 @@ export default function AdminSettings() {
   const saveHours = async () => {
     setSavingH(true);
     try {
-      await base44.entities.BusinessHours.bulkUpdate(h.map((x) => ({ id: x.id, open_time: x.open_time, close_time: x.close_time, is_open: x.is_open })));
+      await Promise.all(h.map((x) => {
+        const payload = { day: x.day, open_time: x.open_time, close_time: x.close_time, is_open: x.is_open, sort_order: x.sort_order };
+        return x.id ? base44.entities.BusinessHours.update(x.id, payload) : base44.entities.BusinessHours.create(payload);
+      }));
       refetchHours();
     } catch (e) { alert(e.message); } finally { setSavingH(false); }
   };
@@ -80,7 +79,7 @@ export default function AdminSettings() {
   const uploadQr = async (file) => {
     setUploading(true);
     try {
-      const r = await base44.integrations.Core.UploadPublicFile({ file });
+      const r = await base44.integrations.Core.UploadFile({ file });
       const next = { ...s, upi_qr_image: r.file_url };
       setS(next);
       if (s.id) await base44.entities.BusinessSettings.update(s.id, { upi_qr_image: r.file_url });
@@ -98,6 +97,7 @@ export default function AdminSettings() {
       <Section title="Business & Branding">
         <Input label="Brand Name" value={s.brand_name} onChange={(v) => setS({ ...s, brand_name: v })} />
         <Input label="Tagline" value={s.tagline} onChange={(v) => setS({ ...s, tagline: v })} />
+        <Input label="Storefront Announcement" value={s.announcement} onChange={(v) => setS({ ...s, announcement: v })} placeholder="Optional announcement" />
         <Input label="Customer WhatsApp Number" value={s.whatsapp_customer_number || ""} onChange={(v) => setS({ ...s, whatsapp_customer_number: v })} placeholder="+91 8299378427" />
         <Input label="UPI ID" value={s.upi_id || ""} onChange={(v) => setS({ ...s, upi_id: v })} placeholder="caffeineholic@upi" />
         <div>
@@ -126,7 +126,7 @@ export default function AdminSettings() {
 
       {/* Business hours */}
       <Section title="Business Hours">
-        <p className="text-xs text-muted-foreground">Use 24h format. For overnight close past midnight, use hours above 24 (e.g. 26:00 = 2:00 AM next day).</p>
+        <p className="text-xs text-muted-foreground">Use 24h format. Overnight closing times can be entered as 2:00 AM (or 26:00) when they are earlier than the opening time.</p>
         {DAYS.map((day) => {
           const row = h.find((x) => x.day === day) || {};
           const idx = h.findIndex((x) => x.day === day);
@@ -157,42 +157,6 @@ export default function AdminSettings() {
         <SaveBtn onClick={saveRec} loading={savingRec} />
       </Section>
 
-      {/* Admin users */}
-      <Section title="Manage Admin Panel Access">
-        <p className="text-xs text-muted-foreground">Anyone listed here can log in and open the admin panel. Invite a teammate by email — they'll get a setup link.</p>
-        <div className="flex gap-2">
-          <div className="relative flex-1">
-            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <input
-              type="email"
-              value={inviteEmail}
-              onChange={(e) => setInviteEmail(e.target.value)}
-              placeholder="teammate@email.com"
-              className="w-full rounded-lg border border-input bg-background pl-9 pr-3 py-2 text-sm"
-            />
-          </div>
-          <button onClick={inviteAdmin} disabled={inviting} className="flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground disabled:opacity-60">
-            {inviting ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />} Invite Admin
-          </button>
-        </div>
-        <div className="mt-3 space-y-2">
-          {loadingAdmins ? (
-            <div className="flex justify-center py-3"><Loader2 className="w-4 h-4 animate-spin text-muted-foreground" /></div>
-          ) : admins.length === 0 ? (
-            <p className="text-xs text-muted-foreground">No admins found.</p>
-          ) : (
-            admins.map((a) => (
-              <div key={a.id} className="flex items-center justify-between rounded-lg border border-border bg-background/60 px-3 py-2">
-                <div>
-                  <p className="text-sm font-medium">{a.full_name || a.email}</p>
-                  <p className="text-xs text-muted-foreground">{a.email}</p>
-                </div>
-                <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-[11px] font-semibold text-accent">Admin</span>
-              </div>
-            ))
-          )}
-        </div>
-      </Section>
     </div>
   );
 }

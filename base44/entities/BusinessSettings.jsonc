@@ -10,6 +10,10 @@
       "type": "string",
       "default": "Sip. Chill. Repeat."
     },
+    "announcement": {
+      "type": "string",
+      "description": "Optional announcement shown on the customer storefront"
+    },
     "whatsapp_customer_number": {
       "type": "string",
       "default": "+91 8299378427"

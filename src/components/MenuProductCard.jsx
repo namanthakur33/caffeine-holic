@@ -20,7 +20,7 @@ export default function MenuProductCard({ product }) {
           <Star className="w-3.5 h-3.5 fill-accent-foreground" /> SIGNATURE
         </div>
       )}
-      {!product.is_available && (
+      {product.is_available === false && (
         <div className="absolute inset-0 z-20 flex items-center justify-center bg-background/70 backdrop-blur-sm">
           <span className="rounded-full bg-destructive px-4 py-2 text-sm font-semibold text-destructive-foreground">
             Currently Unavailable
@@ -83,7 +83,7 @@ export default function MenuProductCard({ product }) {
           </div>
           <button
             onClick={() => add(product, qty)}
-            disabled={!product.is_available}
+            disabled={product.is_available === false}
             className="flex flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold text-primary-foreground hover:bg-primary/90 transition disabled:opacity-40"
           >
             <ShoppingBag className="w-4 h-4" /> Add to Cart

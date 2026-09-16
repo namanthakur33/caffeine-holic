@@ -23,14 +23,16 @@ export default async function (req) {
 
     const settings = (await base44.asServiceRole.entities.BusinessSettings.filter({}, "created_date", 1))[0];
 
-    if (!settings || settings.delivery_available !== false) {
-      const hours = await base44.asServiceRole.entities.BusinessHours.filter({}, "sort_order", 10);
-      if (!isOpenNow(hours)) {
-        return Response.json(
-          { error: "Sorry, we're closed right now. Please order during business hours." },
-          { status: 409 }
-        );
-      }
+    if (settings?.delivery_available === false) {
+      return Response.json({ error: "Delivery is temporarily unavailable. Please try again later." }, { status: 409 });
+    }
+
+    const hours = await base44.asServiceRole.entities.BusinessHours.filter({}, "sort_order", 10);
+    if (!isOpenNow(hours)) {
+      return Response.json(
+        { error: "Sorry, we're closed right now. Please order during business hours." },
+        { status: 409 }
+      );
     }
 
     const products = await base44.asServiceRole.entities.Product.filter({}, "sort_order", 50);
@@ -42,7 +44,7 @@ export default async function (req) {
     for (const it of items) {
       const p = byId[it.product_id];
       if (!p) return Response.json({ error: "Invalid product in cart." }, { status: 400 });
-      if (!p.is_available)
+      if (p.is_available === false)
         return Response.json({ error: `${p.name} is currently unavailable.` }, { status: 400 });
       const qty = Math.floor(Number(it.quantity) || 0);
       if (qty < 1 || qty > 50)

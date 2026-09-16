@@ -42,10 +42,14 @@ export const AuthProvider = ({ children }) => {
         if (appError.status === 403 && appError.data?.extra_data?.reason) {
           const reason = appError.data.extra_data.reason;
           if (reason === 'auth_required') {
-            setAuthError({
-              type: 'auth_required',
-              message: 'Authentication required'
-            });
+            // Keep the public storefront available when only app settings are protected.
+            setAppPublicSettings(null);
+            if (appParams.token) {
+              await checkUserAuth();
+            } else {
+              setIsAuthenticated(false);
+              setAuthChecked(true);
+            }
           } else if (reason === 'user_not_registered') {
             setAuthError({
               type: 'user_not_registered',

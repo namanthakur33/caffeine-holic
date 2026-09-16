@@ -18,7 +18,7 @@ export default function Checkout() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const open = isOpenNow(hours);
+  const open = isOpenNow(hours) && settings?.delivery_available !== false;
 
   const waNumber = (settings?.whatsapp_customer_number || "+91 8299378427").replace(/\D/g, "");
   const buildWaMessage = () => {
@@ -60,7 +60,7 @@ export default function Checkout() {
       <div className="min-h-screen flex flex-col items-center justify-center px-6 text-center">
         <h1 className="font-display text-3xl font-bold">We're closed right now</h1>
         <p className="mt-2 text-muted-foreground">
-          Please come back during business hours to place your order.
+          Please come back during business hours or when delivery is available to place your order.
         </p>
         <Link to="/" className="mt-6 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground">Back to Home</Link>
       </div>

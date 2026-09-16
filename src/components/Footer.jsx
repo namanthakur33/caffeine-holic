@@ -9,9 +9,9 @@ export default function Footer({ settings }) {
       <div className="max-w-5xl mx-auto px-5 py-12 text-center">
         <div className="flex items-center justify-center gap-2">
           <Coffee className="w-6 h-6 text-accent" />
-          <span className="font-display text-2xl font-bold tracking-tight">CAFFEINE HOLIC</span>
+          <span className="font-display text-2xl font-bold tracking-tight">{settings?.brand_name || "CAFFEINE HOLIC"}</span>
         </div>
-        <p className="mt-2 font-script text-2xl text-accent">Sip. Chill. Repeat.</p>
+        <p className="mt-2 font-script text-2xl text-accent">{settings?.tagline || "Sip. Chill. Repeat."}</p>
         <p className="mt-3 text-sm text-muted-foreground">
           Fresh cold coffee • Free room delivery
         </p>
@@ -25,7 +25,7 @@ export default function Footer({ settings }) {
           Order on WhatsApp
         </a>
         <p className="mt-5 text-xs text-muted-foreground">
-          Customer WhatsApp: +91 8299378427
+          Customer WhatsApp: {settings?.whatsapp_customer_number || "+91 8299378427"}
         </p>
 
         <div className="mt-6 flex items-center justify-center gap-4 text-xs text-muted-foreground">

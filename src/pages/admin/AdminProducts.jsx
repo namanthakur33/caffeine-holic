@@ -94,8 +94,8 @@ export default function AdminProducts() {
                 </div>
               </div>
               <div className="mt-3 flex items-center gap-2">
-                <button onClick={() => toggleAvail(p)} className={`rounded-full px-2.5 py-1 text-xs font-medium ${p.is_available ? "bg-emerald-500/15 text-emerald-400" : "bg-secondary text-muted-foreground"}`}>
-                  {p.is_available ? "Available" : "Unavailable"}
+                <button onClick={() => toggleAvail(p)} className={`rounded-full px-2.5 py-1 text-xs font-medium ${p.is_available !== false ? "bg-emerald-500/15 text-emerald-400" : "bg-secondary text-muted-foreground"}`}>
+                  {p.is_available !== false ? "Available" : "Unavailable"}
                 </button>
                 <button onClick={() => openEdit(p)} className="flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs"><Pencil className="w-3 h-3" /> Edit</button>
                 <button onClick={() => del(p)} className="flex items-center gap-1 rounded-full px-2.5 py-1 text-xs text-destructive"><Trash2 className="w-3 h-3" /> Delete</button>

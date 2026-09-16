@@ -9,7 +9,7 @@ export default function OpenStatusBadge({ settings, hours, compact = false }) {
   }, []);
 
   const now = new Date();
-  const open = isOpenNow(hours, now);
+  const open = isOpenNow(hours, now) && settings?.delivery_available !== false;
   const nextOpening = !open ? getNextOpening(hours, now) : null;
 
   return (

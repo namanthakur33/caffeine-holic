@@ -19,7 +19,7 @@ const HERO_IMG = "https://media.base44.com/images/public/6aa2937c3e826af7ada6417
 export default function Home() {
   const { data: settings } = useSettings();
   const { data: hours } = useHours();
-  const { data: products, isLoading } = useProducts();
+  const { data: products, isLoading, isError } = useProducts();
   const { count } = useCart();
   const { user } = useAuth();
   const [cartOpen, setCartOpen] = useState(false);
@@ -34,7 +34,7 @@ export default function Home() {
         <div className="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Coffee className="w-6 h-6 text-accent" />
-            <span className="font-display text-lg font-bold tracking-tight">CAFFEINE HOLIC</span>
+            <span className="font-display text-lg font-bold tracking-tight">{settings?.brand_name || "CAFFEINE HOLIC"}</span>
           </div>
           <div className="flex items-center gap-3">
             {user?.role === "admin" && (
@@ -71,7 +71,7 @@ export default function Home() {
                 <br />
                 <span className="text-accent">BETTER DAYS.</span>
               </h1>
-              <p className="mt-3 font-script text-3xl text-accent/90">Cold. Creamy. Caffeinated.</p>
+              <p className="mt-3 font-script text-3xl text-accent/90">{settings?.tagline || "Cold. Creamy. Caffeinated."}</p>
               <p className="mt-4 max-w-md text-muted-foreground">
                 Freshly made cold coffee, delivered straight to your hostel room.
               </p>
@@ -109,6 +109,14 @@ export default function Home() {
         </div>
       </section>
 
+      {settings?.announcement && (
+        <div className="mx-auto mt-6 max-w-5xl px-5">
+          <div className="rounded-2xl border border-accent/30 bg-accent/10 px-5 py-3 text-center text-sm font-medium text-accent">
+            {settings.announcement}
+          </div>
+        </div>
+      )}
+
       {/* Menu */}
       <section className="max-w-5xl mx-auto px-5 mt-16" id="menu">
         <div className="rounded-[2rem] border border-border bg-card/40 p-6 sm:p-9 shadow-sm">
@@ -123,9 +131,17 @@ export default function Home() {
               <div key={i} className="h-96 animate-pulse rounded-3xl border border-border bg-card/40" />
             ))}
           </div>
+        ) : isError ? (
+          <p className="rounded-2xl border border-destructive/30 bg-destructive/10 p-6 text-center text-sm text-destructive">
+            The menu is temporarily unavailable. Please try again shortly.
+          </p>
+        ) : products?.filter((p) => p.is_available !== false).length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+            The menu is being updated. Please check back soon.
+          </p>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2">
-            {products?.filter((p) => p.is_available).map((p) => (
+            {products?.filter((p) => p.is_available !== false).map((p) => (
               <MenuProductCard key={p.id} product={p} />
             ))}
           </div>
