@@ -1,102 +1,77 @@
-// Client-side mirror of base44/shared/hours.ts (pure logic, no server imports allowed here).
-// Business operates in IST (UTC+5:30). Compute IST explicitly so it works on any device timezone.
+export const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+export const DAY_LABELS = { sun: "Sunday", mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday" };
 
-const IST_OFFSET_MIN = 330;
+export const DEFAULT_HOURS = {
+  mon: { open: "16:00", close: "00:00" },
+  tue: { open: "16:00", close: "00:00" },
+  wed: { open: "16:00", close: "00:00" },
+  thu: { open: "16:00", close: "00:00" },
+  fri: { open: "16:00", close: "02:00" },
+  sat: { open: "08:00", close: "02:00" },
+  sun: { open: "08:00", close: "00:00" },
+};
 
-function istParts(now = new Date()) {
-  const ist = new Date(now.getTime() + IST_OFFSET_MIN * 60000);
-  return { dow: ist.getUTCDay(), hour: ist.getUTCHours(), minute: ist.getUTCMinutes() };
+function timeToMinutes(t) {
+  const [h, m] = t.split(":").map(Number);
+  return h * 60 + m;
 }
 
-function istDate(now = new Date()) {
-  return new Date(now.getTime() + IST_OFFSET_MIN * 60000);
+export function formatTime12h(t) {
+  const [h, m] = t.split(":").map(Number);
+  const period = h >= 12 ? "PM" : "AM";
+  let hour = h % 12;
+  if (hour === 0) hour = 12;
+  return `${hour}:${String(m).padStart(2, "0")} ${period}`;
 }
 
-export function parseTimeToMin(t) {
-  if (!t) return null;
-  const parts = String(t).split(":").map(Number);
-  return parts[0] * 60 + (parts[1] || 0);
-}
+export function getStoreStatus(hours, now = new Date()) {
+  const day = now.getDay();
+  const minutesNow = now.getHours() * 60 + now.getMinutes();
+  const todayKey = DAY_KEYS[day];
+  const yesterdayKey = DAY_KEYS[(day + 6) % 7];
+  const today = hours[todayKey];
+  const yesterday = hours[yesterdayKey];
 
-function getCloseMin(openMin, closeMin) {
-  return closeMin < openMin ? closeMin + 24 * 60 : closeMin;
-}
+  const openMin = timeToMinutes(today.open);
+  let closeMin = timeToMinutes(today.close);
+  if (closeMin === 0) closeMin = 24 * 60;
+  const crossesMidnight = closeMin <= openMin;
 
-export function isOpenNow(hours, now = new Date()) {
-  if (!hours || !hours.length) return false;
-  const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-  const { dow, hour, minute } = istParts(now);
-  const curMin = hour * 60 + minute;
-  const dayName = dayNames[dow];
+  let isOpen = false;
+  if (crossesMidnight) {
+    if (minutesNow >= openMin) isOpen = true;
+  } else {
+    if (minutesNow >= openMin && minutesNow < closeMin) isOpen = true;
+  }
 
-  const today = hours.find((h) => h.day === dayName);
-  if (today && today.is_open) {
-    const openMin = parseTimeToMin(today.open_time);
-    const parsedCloseMin = parseTimeToMin(today.close_time);
-    if (openMin == null || parsedCloseMin == null) return false;
-    const closeMin = getCloseMin(openMin, parsedCloseMin);
-    if (closeMin > 24 * 60) {
-      if (curMin >= openMin || curMin < closeMin - 24 * 60) return true;
-    } else if (curMin >= openMin && curMin < closeMin) {
-      return true;
+  if (!isOpen) {
+    const yOpenMin = timeToMinutes(yesterday.open);
+    let yCloseMin = timeToMinutes(yesterday.close);
+    if (yCloseMin === 0) yCloseMin = 24 * 60;
+    const yCrosses = yCloseMin <= yOpenMin;
+    if (yCrosses) {
+      const spill = yCloseMin > 24 * 60 ? yCloseMin - 24 * 60 : yCloseMin;
+      if (minutesNow < spill) isOpen = true;
     }
   }
 
-  const prevName = dayNames[(dow + 6) % 7];
-  const prev = hours.find((h) => h.day === prevName);
-  if (prev && prev.is_open) {
-    const openMin = parseTimeToMin(prev.open_time);
-    const parsedCloseMin = parseTimeToMin(prev.close_time);
-    const closeMin = openMin == null || parsedCloseMin == null ? null : getCloseMin(openMin, parsedCloseMin);
-    if (closeMin != null && closeMin > 24 * 60 && curMin < closeMin - 24 * 60) return true;
+  if (isOpen) {
+    const closingLabel = crossesMidnight ? `${formatTime12h(today.close)} (tomorrow)` : formatTime12h(today.close);
+    return { isOpen: true, message: `Open until ${closingLabel}` };
   }
-  return false;
-}
 
-export function getNextOpening(hours, now = new Date()) {
-  if (!hours || !hours.length) return null;
-  const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   for (let i = 0; i < 8; i++) {
-    const ist = istDate(now);
-    ist.setUTCDate(ist.getUTCDate() + i);
-    ist.setUTCHours(0, 0, 0, 0);
-    const rec = hours.find((h) => h.day === dayNames[ist.getUTCDay()]);
-    if (!rec || !rec.is_open) continue;
-    const [oh, om] = String(rec.open_time).split(":").map(Number);
-    const openIst = new Date(ist);
-    openIst.setUTCHours(oh, om || 0, 0, 0);
-    const openActual = new Date(openIst.getTime() - IST_OFFSET_MIN * 60000);
-    if (i === 0 && openActual.getTime() <= now.getTime()) continue;
-    return openActual;
+    const checkDay = (day + i) % 7;
+    const key = DAY_KEYS[checkDay];
+    const dayHours = hours[key];
+    const openMinCheck = timeToMinutes(dayHours.open);
+    if (i === 0 && minutesNow < openMinCheck) {
+      return { isOpen: false, message: `Opens today at ${formatTime12h(dayHours.open)}` };
+    }
+    if (i > 0) {
+      const label = i === 1 ? "tomorrow" : `on ${DAY_LABELS[key]}`;
+      return { isOpen: false, message: `Opens ${label} at ${formatTime12h(dayHours.open)}` };
+    }
   }
-  return null;
-}
-
-export function formatTime(t) {
-  if (!t) return "";
-  const parts = String(t).split(":").map(Number);
-  let h = parts[0];
-  const m = parts[1] || 0;
-  let ampm = "AM";
-  if (h >= 24) h -= 24;
-  if (h === 0) h = 12;
-  else if (h === 12) ampm = "PM";
-  else if (h > 12) {
-    h -= 12;
-    ampm = "PM";
-  }
-  return `${h}:${String(m).padStart(2, "0")} ${ampm}`;
-}
-
-export function formatNextOpening(date) {
-  if (!date) return "";
-  const now = new Date();
-  const time = date.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true, timeZone: "Asia/Kolkata" });
-  const istNow = istDate(now);
-  const istDate0 = new Date(date.getTime() + IST_OFFSET_MIN * 60000);
-  if (istDate0.getUTCDate() === istNow.getUTCDate() && istDate0.getUTCMonth() === istNow.getUTCMonth()) return `Today ${time}`;
-  const istTomorrow = istDate(now);
-  istTomorrow.setUTCDate(istTomorrow.getUTCDate() + 1);
-  if (istDate0.getUTCDate() === istTomorrow.getUTCDate() && istDate0.getUTCMonth() === istTomorrow.getUTCMonth()) return `Tomorrow ${time}`;
-  return `${istDate0.toLocaleDateString("en-IN", { weekday: "long", timeZone: "UTC" })} ${time}`;
+  return { isOpen: false, message: "Currently closed" };
 }

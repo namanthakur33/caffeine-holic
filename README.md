@@ -1,74 +1,88 @@
-# Base44 Project
+# Caffeine Holic — standalone version (no Base44)
 
-Use this repository to run and edit the app locally, then publish changes back through Base44.
+This version has its own backend (Firebase Firestore) instead of Base44's. Admin,
+menu, business hours, and orders are all stored here and work independently.
 
-Any change pushed to the repo will also be reflected in the Base44 Builder.
+## 1. How to use this with your existing project (no separate re-deploy step)
 
-## Prerequisites
+You do **not** need to create a new Vercel project or change your domain. Just
+replace files inside your existing local `Caffeine Holic` folder, then push —
+Vercel is already connected to your GitHub repo and will redeploy automatically.
 
-1. Clone the repository using the project's Git URL.
-2. Navigate to the project directory.
-3. Install dependencies: `npm install`.
-4. Install the Base44 CLI: `npm install -g base44@latest`.
-5. Install [Deno](https://docs.deno.com/runtime/getting_started/installation/) — the local Base44 backend runs on it.
+1. In your existing local project folder, **delete these** (they're being replaced):
+   `src/`, `api/` (if it exists), `.env.local`
+2. Copy everything from this zip's `src/`, `api/`, `package.json`, `vite.config.js`,
+   `vercel.json`, and `index.html` into your project folder (overwrite existing ones).
+3. Keep your existing `.git` folder as-is — don't touch it.
+4. Create a new `.env.local` (see step 3 below) with your real Firebase keys.
+5. Run `npm install` (new dependencies were added: `firebase`).
+6. `git add .`, `git commit -m "switch to Firebase backend"`, `git push`.
 
-Run `base44 --help` (or see the [CLI reference](https://docs.base44.com/developers/references/cli/commands/introduction)) for the full command surface.
+Vercel will pick up the push and redeploy automatically — no manual "Redeploy"
+click, no separate project, no new domain.
 
-## Run Locally
+## 2. Create a free Firebase project (5 minutes)
 
-### Hosted Base44 configuration
+1. Go to https://console.firebase.google.com and sign in with any Google account.
+2. Click **Add project**, name it (e.g. "caffeine-holic"), skip Google Analytics if asked.
+3. Once created, click the **</> (web) icon** to register a web app. Name it anything.
+4. Firebase shows a `firebaseConfig` object — copy those values into `.env.local`
+   (see `.env.example` in this zip for the exact variable names).
+5. In the left sidebar, go to **Build > Firestore Database > Create database**.
+   Choose **Start in production mode**, pick any region close to India.
+6. After it's created, go to the **Rules** tab and paste this (allows the app to
+   read/write its own data — fine for a small single-business app):
 
-The frontend uses only these public Base44 values:
+   ```
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{database}/documents {
+       match /{document=**} {
+         allow read, write: if true;
+       }
+     }
+   }
+   ```
 
-```bash
-VITE_BASE44_APP_ID=6aa9b7594542147f68320f07
-VITE_BASE44_FUNCTIONS_VERSION=prod
-VITE_BASE44_APP_BASE_URL=https://caffeine-holic.base44.app
-```
+   Click **Publish**. (This is intentionally open so the app works without a
+   login system for customers. If you later add real authentication, tighten
+   these rules.)
 
-Copy `.env.example` to `.env.local` for a standalone Vite run. For Vercel, add all three variables in the project's Environment Variables settings for Preview and Production, then redeploy. Do not add Base44 service tokens or WhatsApp credentials to `VITE_` variables; backend secrets belong in Base44 project secrets.
+## 3. Add environment variables
 
-Three commands, from the project root:
+Copy `.env.example` to `.env.local` and fill in your Firebase values. Then add
+the **same** variables in Vercel: Project → Settings → Environment Variables →
+Production. At minimum you need the six `VITE_FIREBASE_*` ones.
 
-```bash
-base44 login   # one-time per machine
-base44 link    # one-time per clone
-base44 dev     # local backend + frontend together
-```
+## 4. WhatsApp & email order notifications (optional)
 
-Open the frontend URL that `base44 dev` prints (typically `http://localhost:5173`).
+These are optional — the app works fully without them. If you want automatic
+alerts the moment an order comes in:
 
-Notes:
+**WhatsApp** (official Meta Cloud API — free, but requires a Meta developer
+account and business verification, same process as before):
+- Set `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `NOTIFY_WHATSAPP_TO`
+  in Vercel's Environment Variables (no `VITE_` prefix — these stay server-side).
 
-- **Every fresh clone needs `base44 link`.** It writes `base44/.app.jsonc` (the app-id pointer), which is deliberately gitignored. Your app id is in the Builder URL (`app.base44.com/apps/<id>/...`); `base44 link --help` shows the non-interactive flags.
-- **`base44 dev` runs the frontend for you** (via `site.serveCommand` in this repo's `base44/config.jsonc`) — never run `npm run dev` yourself: alone it serves a UI with no backend behind it (`[base44] Proxy not enabled`, every `/api` call fails), and alongside `base44 dev` the second Vite silently takes the next port and you end up looking at the wrong one.
-- **The app must be published at least once for the UI to load under `base44 dev`.** The frontend boots by fetching app settings from the hosted app; before the first publish that fails and every page redirects to login. The local API works regardless.
-- Entities, functions, and auth run locally — entity data is **in-memory only**, wiped when `base44 dev` restarts. Everything else (Core integrations, OAuth login) is forwarded to your deployed app. Full breakdown: [Local development overview](https://docs.base44.com/developers/backend/overview/local-dev/local-development-overview).
+**Email** (via Resend, resend.com — free tier, just an email signup, no card):
+- Sign up at resend.com, get an API key.
+- Set `RESEND_API_KEY`, `NOTIFY_EMAIL_TO`, `NOTIFY_EMAIL_FROM` in Vercel.
 
-## Frontend Only, Hosted Backend
+Leave any of these blank and that notification channel is simply skipped —
+nothing breaks.
 
-To work on just the frontend against your app's live hosted backend:
+## 5. Admin access
 
-```bash
-base44 dev --remote
-```
+Go to `/` and click **Admin** in the footer. Default passcode: `holic2026`
+(change it immediately from Settings once logged in). This is a simple shared
+passcode, not a full authentication system — fine for a small trusted team,
+not for storing sensitive data.
 
-⚠️ In this mode writes go to your app's **production data** — plain `base44 dev` keeps everything local.
+## What changed from the Base44 version
 
-## Publish Your Changes
-
-After pushing your changes to git, open the Base44 dashboard and publish the app:
-
-```bash
-base44 dashboard open
-```
-
-This repo syncs to Base44 through git, so publish from the dashboard rather than `base44 deploy` — a CLI deploy ships your local tree directly, bypassing the sync, and the deployed state silently diverges from the repo.
-
-## Docs & Support
-
-GitHub integration: [https://docs.base44.com/developers/app-code/local-development/github](https://docs.base44.com/developers/app-code/local-development/github)
-
-Local development: [https://docs.base44.com/developers/backend/overview/local-dev/local-development-overview](https://docs.base44.com/developers/backend/overview/local-dev/local-development-overview)
-
-Support: [https://app.base44.com/support](https://app.base44.com/support)
+- All data (products, business hours, payment settings, admin passcode, orders)
+  now lives in your own Firestore database — nothing calls Base44 anymore.
+- Orders update in real time across devices (the admin dashboard sees new
+  orders within a second, no polling/refresh needed).
+- Notifications are wired up but off by default until you add the optional
+  keys above.
